@@ -146,9 +146,12 @@ public class UpdatesWindow : Window
         if (minimized)
         {
             DrawMiniBar();
-            // Width is free; height stays exactly the bar's height.
-            var barSize = miniSize / ImGuiHelpers.GlobalScale;
-            SizeConstraints = new WindowSizeConstraints { MinimumSize = barSize, MaximumSize = new Vector2(float.MaxValue, barSize.Y) };
+            // Width is free; height stays exactly the bar's height. Skipped if the bar was just expanded.
+            if (minimized)
+            {
+                var barSize = miniSize / ImGuiHelpers.GlobalScale;
+                SizeConstraints = new WindowSizeConstraints { MinimumSize = barSize, MaximumSize = new Vector2(float.MaxValue, barSize.Y) };
+            }
             return;
         }
 
