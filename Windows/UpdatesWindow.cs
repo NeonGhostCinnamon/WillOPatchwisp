@@ -330,6 +330,7 @@ public class UpdatesWindow : Window
         var d = ImGui.GetFrameHeight();
         var winPos = ImGui.GetWindowPos();
         var end = Vector2.Zero;
+        var cardStart = Vector2.Zero;
         miniButtonHovered = false;
         // The bar sits on the same glass card as the full window.
         Theme.CardRadius = 8f; // 8px corners on the minimized bar
@@ -337,6 +338,7 @@ public class UpdatesWindow : Window
         Theme.Card("mini", () =>
         {
             var start = ImGui.GetCursorScreenPos();
+            cardStart = start;
 
             // Name, with the pink swinging "o"
             ImGui.AlignTextToFramePadding();
@@ -407,7 +409,7 @@ public class UpdatesWindow : Window
         Theme.CardRadius = 3f;
         Theme.CardFillOverride = null;
         // The pink resize corner, drawn inside the card's bottom-right corner.
-        var gripEnd = winPos + ImGui.GetWindowSize();
+        var gripEnd = new Vector2(Theme.CardInnerRight + S(10), cardStart.Y + Theme.LastCardHeight);
         var gripInset = S(4);
         var gripSize = S(9);
         ImGui.GetWindowDrawList().AddTriangleFilled(
