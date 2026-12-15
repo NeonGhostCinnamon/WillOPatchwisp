@@ -223,7 +223,7 @@ public class UpdatesWindow : Window
     }
 
     /// <summary>One row of the nav rail: flat, with a pink bar and a soft pink wash on the open page.</summary>
-    private static bool NavRow(string key, string current, string label)
+    private bool NavRow(string key, string current, string label)
     {
         var h = MathF.Round(ImGui.GetFontSize() * 1.8f);
         var w = ImGui.GetContentRegionAvail().X;
@@ -242,8 +242,15 @@ public class UpdatesWindow : Window
         {
             dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.GlassHover), Theme.R(2));
         }
-        dl.AddText(new Vector2(pos.X + S(10), pos.Y + (h - ImGui.GetFontSize()) / 2f),
-            ImGui.GetColorU32(on ? Theme.Text : Theme.Muted), label);
+        // The label uses the pink heading font, like the day headings.
+        using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
+        {
+            ImGui.SetWindowFontScale(0.55f);
+            var lineH = ImGui.GetTextLineHeight();
+            ImGui.SetCursorScreenPos(new Vector2(pos.X + S(10), pos.Y + (h - lineH) / 2f));
+            ImGui.TextColored(Theme.Pink, label);
+            ImGui.SetWindowFontScale(1f);
+        }
         if (hovered)
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         return clicked;
