@@ -66,18 +66,9 @@ internal sealed class NavHighlight
             var fade = MathF.Sin(MathF.PI * phase);
             var r = (2.5f + 3f * fade) * sz * scale;
             var angle = turn * phase;
-            var (sin, cos) = (MathF.Sin(angle), MathF.Cos(angle));
             var c = new Vector2(pos.X, top) + offset * scale;
             var col = ImGui.GetColorU32(new Vector4(1f, 0.82f, 0.91f, fade));
-            // A four-point star, turned by its angle.
-            // Two diamonds crossed, thick in the middle and pointed at the tips, like the ✦ glyph.
-            var w = r * 0.3f;
-            var ax = new Vector2(cos * r, sin * r);
-            var ay = new Vector2(-sin * r, cos * r);
-            var bx = new Vector2(cos * w, sin * w);
-            var by = new Vector2(-sin * w, cos * w);
-            dl.AddQuadFilled(c + ax, c + by, c - ax, c - by, col);
-            dl.AddQuadFilled(c + ay, c + bx, c - ay, c - bx, col);
+            DrawStar(dl, c, r, angle, col);
         }
     }
 
@@ -119,5 +110,38 @@ internal sealed class NavHighlight
             var turn = (15f + (float)Rng.NextDouble() * 25f) * MathF.PI / 180f * (Rng.Next(2) == 0 ? -1f : 1f);
             sparks.Add((offset, size, delay, turn));
         }
+    }
+
+    /// <summary>
+    /// A four-point sparkle with curved, pinched sides, filled as one shape. Turned by angle (radians).
+    /// </summary>
+    private static void DrawStar(ImDrawListPtr dl, Vector2 c, float r, float angle, uint col)
+    {
+        const int steps = 6;
+        var inner = r * 0.2f;
+        var pts = new System.Collections.Generic.List<Vector2>();
+        for (var arm = 0; arm < 4; arm++)
+        {
+            var tip = angle + arm * MathF.PI / 2f;
+            var p0 = c + new Vector2(MathF.Cos(tip - MathF.PI / 4f), MathF.Sin(tip - MathF.PI / 4f)) * inner;
+            var p2 = c + new Vector2(MathF.Cos(tip + MathF.PI / 4f), MathF.Sin(tip + MathF.PI / 4f)) * inner;
+            var t = c + new Vector2(MathF.Cos(tip), MathF.Sin(tip)) * r;
+            // Pinch control points sit near the centre, so each side curves inwards.
+            var k1 = c + new Vector2(MathF.Cos(tip - MathF.PI / 8f), MathF.Sin(tip - MathF.PI / 8f)) * inner * 0.6f;
+            var k2 = c + new Vector2(MathF.Cos(tip + MathF.PI / 8f), MathF.Sin(tip + MathF.PI / 8f)) * inner * 0.6f;
+            for (var i = 0; i < steps; i++)
+                pts.Add(Quad(p0, k1, t, i / (float)steps));
+            for (var i = 0; i < steps; i++)
+                pts.Add(Quad(t, k2, p2, i / (float)steps));
+        }
+        // The star is star-shaped around its centre, so a fan of triangles fills it exactly.
+        for (var i = 0; i < pts.Count; i++)
+            dl.AddTriangleFilled(c, pts[i], pts[(i + 1) % pts.Count], col);
+    }
+
+    private static Vector2 Quad(Vector2 a, Vector2 k, Vector2 b, float s)
+    {
+        var u = 1f - s;
+        return u * u * a + 2f * u * s * k + s * s * b;
     }
 }
