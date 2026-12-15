@@ -149,7 +149,8 @@ internal static class Theme
             Var(ImGuiStyleVar.WindowBorderSize, 0f);
         }
         Var(ImGuiStyleVar.WindowBorderSize, 1f);
-        Var(ImGuiStyleVar.WindowPadding, new Vector2(S(12), S(10)));
+        // The minimized bar has no padding, so its resize corner sits inside the card.
+        Var(ImGuiStyleVar.WindowPadding, SquareWindow ? Vector2.Zero : new Vector2(S(12), S(10)));
         Var(ImGuiStyleVar.FrameRounding, S(2));
         Var(ImGuiStyleVar.FrameBorderSize, 1f);
         Var(ImGuiStyleVar.FramePadding, new Vector2(S(8), Compact ? S(2) : S(4)));
