@@ -1138,6 +1138,20 @@ public class UpdatesWindow : Window
         ImGui.SameLine(ImGui.GetContentRegionMax().X - ImGui.CalcTextSize(countText).X);
         ImGui.TextColored(Theme.Muted, countText);
 
+        // Clears the NEW badges on every recorded update at once (they're all marked as seen).
+        var unreadCount = config.History.Count(e => !e.Seen);
+        if (unreadCount > 0)
+        {
+            if (Theme.SmallButton("Show all as read"))
+            {
+                foreach (var e in config.History)
+                    e.Seen = true;
+                config.Save();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip($"Marks the {unreadCount} NEW update{(unreadCount == 1 ? "" : "s")} as read.");
+        }
+
         childTopY = ImGui.GetCursorPosY();
         using var child = ImRaii.Child("##recent", new Vector2(0, -footerReserve), false);
         if (!child.Success)
