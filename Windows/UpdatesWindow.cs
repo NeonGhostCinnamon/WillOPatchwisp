@@ -323,67 +323,78 @@ public class UpdatesWindow : Window
     {
         var style = ImGui.GetStyle();
         var d = ImGui.GetFrameHeight();
-        var start = ImGui.GetCursorScreenPos();
         var winPos = ImGui.GetWindowPos();
-
-        // Name, with the pink swinging "o"
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextColored(Theme.Text, "Will-");
-        ImGui.SameLine(0, 0);
-        Theme.DanglingText("o", Theme.BrandPink);
-        ImGui.SameLine(0, 0);
-        ImGui.TextColored(Theme.Text, "-Patchwisp");
-        var nameEnd = ImGui.GetItemRectMax().X;
-
-        // Warnings
-        var available = plugin.VisibleUpdates.Count;
-        var unseen = plugin.Configuration.History.Count(e => !e.Seen);
-        var pillY = start.Y + (d - (ImGui.GetTextLineHeight() + S(2))) / 2f;
-
-        if (available > 0)
+        var end = Vector2.Zero;
+        // The bar sits on the same glass card as the full window.
+        Theme.Card("mini", () =>
         {
-            ImGui.SameLine(0, S(8));
-            ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-            Theme.Pill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
-            if (ImGui.IsItemHovered())
+            var start = ImGui.GetCursorScreenPos();
+
+            // Name, with the pink swinging "o"
+            ImGui.AlignTextToFramePadding();
+            using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
             {
-                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetTooltip($"{available} plugin update{(available == 1 ? " is" : "s are")} available. Click to open.");
+                ImGui.SetWindowFontScale(0.6f);
+                ImGui.TextColored(Theme.Text, "Will-");
+                ImGui.SameLine(0, 0);
+                ImGui.TextColored(Theme.BrandPink, "o");
+                ImGui.SameLine(0, 0);
+                ImGui.TextColored(Theme.Text, "-Patchwisp");
+                ImGui.SetWindowFontScale(1f);
             }
-            if (ImGui.IsItemClicked())
-                SetMinimized(false);
-        }
+            var nameEnd = ImGui.GetItemRectMax().X;
 
-        if (unseen > 0)
-        {
-            ImGui.SameLine(0, S(6));
-            ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-            Theme.Pill($"{unseen} new", Theme.Green);
-            if (ImGui.IsItemHovered())
+            // Warnings
+            var available = plugin.VisibleUpdates.Count;
+            var unseen = plugin.Configuration.History.Count(e => !e.Seen);
+            var pillY = start.Y + (d - (ImGui.GetTextLineHeight() + S(2))) / 2f;
+
+            if (available > 0)
             {
-                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetTooltip($"{unseen} plugin{(unseen == 1 ? " was" : "s were")} updated or installed. Click to see the changelogs.");
+                ImGui.SameLine(0, S(8));
+                ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
+                Theme.Pill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                    ImGui.SetTooltip($"{available} plugin update{(available == 1 ? " is" : "s are")} available. Click to open.");
+                }
+                if (ImGui.IsItemClicked())
+                    SetMinimized(false);
             }
-            if (ImGui.IsItemClicked())
+
+            if (unseen > 0)
+            {
+                ImGui.SameLine(0, S(6));
+                ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
+                Theme.Pill($"{unseen} new", Theme.Green);
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                    ImGui.SetTooltip($"{unseen} plugin{(unseen == 1 ? " was" : "s were")} updated or installed. Click to see the changelogs.");
+                }
+                if (ImGui.IsItemClicked())
+                    SetMinimized(false);
+            }
+
+            // Expand + close (no theme switch here)
+            ImGui.SameLine(0, S(10));
+            ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, start.Y));
+            if (Theme.IconCircle("##expand", FontAwesomeIcon.ChevronDown, Theme.Text, d))
                 SetMinimized(false);
-        }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Expand");
 
-        // Expand + close (no theme switch here)
-        ImGui.SameLine(0, S(10));
-        ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, start.Y));
-        if (Theme.IconCircle("##expand", FontAwesomeIcon.ChevronDown, Theme.Text, d))
-            SetMinimized(false);
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Expand");
+            ImGui.SameLine(0, S(4));
+            if (Theme.IconCircle("##close", FontAwesomeIcon.Times, Theme.Text, d))
+                IsOpen = false;
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Close");
 
-        ImGui.SameLine(0, S(4));
-        if (Theme.IconCircle("##close", FontAwesomeIcon.Times, Theme.Text, d))
-            IsOpen = false;
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Close");
 
-        var end = ImGui.GetItemRectMax();
-        miniSize = new Vector2(end.X - winPos.X, end.Y - winPos.Y) + style.WindowPadding;
+            end = ImGui.GetItemRectMax();
+        });
+        miniSize = new Vector2(end.X - winPos.X, end.Y - winPos.Y) + style.WindowPadding + new Vector2(S(10), S(7));
 
         // Drag the bar from anywhere that isn't a button/badge; double-click to expand.
         var overBar = ImGui.IsWindowHovered() && !ImGui.IsAnyItemHovered();
