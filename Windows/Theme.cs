@@ -139,6 +139,13 @@ internal static class Theme
         Color(ImGuiCol.ResizeGripActive, Pink);
 
         Var(ImGuiStyleVar.WindowRounding, SquareWindow ? S(1.5f) : S(4));
+        if (SquareWindow)
+        {
+            // The minimized bar draws its own card, so the window's frame and background go.
+            Color(ImGuiCol.WindowBg, new Vector4(0, 0, 0, 0));
+            Color(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
+            Var(ImGuiStyleVar.WindowBorderSize, 0f);
+        }
         Var(ImGuiStyleVar.WindowBorderSize, 1f);
         Var(ImGuiStyleVar.WindowPadding, new Vector2(S(12), S(10)));
         Var(ImGuiStyleVar.FrameRounding, S(2));
