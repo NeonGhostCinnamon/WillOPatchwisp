@@ -973,7 +973,13 @@ internal static class Theme
             ImGui.TextColored(Muted, (closed ? FontAwesomeIcon.ChevronRight : FontAwesomeIcon.ChevronDown).ToIconString());
         ImGui.SameLine(0, S(6));
         ImGui.AlignTextToFramePadding();
-        ImGui.TextColored(Text, title);
+        // The title uses the pink heading font, like the day headings.
+        using (font is { Available: true } ? font.Push() : null)
+        {
+            ImGui.SetWindowFontScale(0.55f);
+            ImGui.TextColored(Pink, title);
+            ImGui.SetWindowFontScale(1f);
+        }
         var end = ImGui.GetItemRectMax();
         var hovered = ImGui.IsItemHovered();
 
