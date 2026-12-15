@@ -144,8 +144,9 @@ public class UpdatesWindow : Window
         if (minimized)
         {
             DrawMiniBar();
-            // It can be made bigger, but never smaller than its content.
-            SizeConstraints = new WindowSizeConstraints { MinimumSize = miniSize / ImGuiHelpers.GlobalScale, MaximumSize = new Vector2(float.MaxValue, float.MaxValue) };
+            // Width is free; height stays exactly the bar's height.
+            var barSize = miniSize / ImGuiHelpers.GlobalScale;
+            SizeConstraints = new WindowSizeConstraints { MinimumSize = barSize, MaximumSize = new Vector2(float.MaxValue, barSize.Y) };
             return;
         }
 
