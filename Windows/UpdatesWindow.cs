@@ -240,7 +240,16 @@ public class UpdatesWindow : Window
         var on = key == current;
         var dl = ImGui.GetWindowDrawList();
         var max = pos + new Vector2(w, h);
-        navHighlight.Row(dl, key, on, pos, w, h);
+        // The label's size, so the sparkles can stay off the text.
+        float labelW, labelH;
+        using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
+        {
+            ImGui.SetWindowFontScale(0.55f);
+            labelW = ImGui.CalcTextSize(label).X;
+            labelH = ImGui.GetTextLineHeight();
+            ImGui.SetWindowFontScale(1f);
+        }
+        navHighlight.Row(dl, key, on, pos, w, h, S(10), labelW, labelH);
         if (!on && hovered)
             dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.GlassHover), Theme.R(2));
         // The label uses the pink heading font, like the day headings.
