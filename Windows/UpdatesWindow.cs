@@ -333,6 +333,7 @@ public class UpdatesWindow : Window
         miniButtonHovered = false;
         // The bar sits on the same glass card as the full window.
         Theme.CardRadius = 1.5f;
+        Theme.CardFillOverride = Theme.Background with { W = 0.95f };
         Theme.Card("mini", () =>
         {
             var start = ImGui.GetCursorScreenPos();
@@ -404,6 +405,7 @@ public class UpdatesWindow : Window
             end = ImGui.GetItemRectMax();
         });
         Theme.CardRadius = 3f;
+        Theme.CardFillOverride = null;
         miniSize = new Vector2(end.X - winPos.X, end.Y - winPos.Y) + style.WindowPadding + new Vector2(S(10), S(7));
 
         // Drag the bar from anywhere that isn't a button/badge; double-click to expand.

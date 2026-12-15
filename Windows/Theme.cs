@@ -83,6 +83,8 @@ internal static class Theme
     public static bool SquareWindow;
     /// <summary>Corner radius of cards (the minimized bar uses a smaller one).</summary>
     public static float CardRadius = 3f;
+    /// <summary>A fill for the card in place of the glass colour (the minimized bar uses a solid one).</summary>
+    public static Vector4? CardFillOverride;
 
     public static void Push()
     {
@@ -1090,7 +1092,7 @@ internal static class Theme
         var hovered = ImGui.IsMouseHoveringRect(start, end);
 
         dl.ChannelsSetCurrent(outer ? 0 : 1);
-        dl.AddRectFilled(start, end, ImGui.GetColorU32(Glass), R(CardRadius));
+        dl.AddRectFilled(start, end, ImGui.GetColorU32(CardFillOverride ?? Glass), R(CardRadius));
         if (glow)
         {
             // Animated border: a faint wide halo plus a crisp line, shifting between pink and purple.
