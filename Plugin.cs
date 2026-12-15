@@ -61,7 +61,19 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin()
     {
-        Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        // Keep a copy of the settings file each time it loads, so a future update that can't read it
+        // doesn't lose them: the copy is the last one that loaded.
+        var loaded = PluginInterface.GetPluginConfig() as Configuration;
+        if (loaded != null && PluginInterface.ConfigFile.Exists)
+        {
+            try { File.Copy(PluginInterface.ConfigFile.FullName, PluginInterface.ConfigFile.FullName + ".bak", overwrite: true); }
+            catch (Exception ex) { Log.Warning(ex, "Couldn't back up the settings file."); }
+        }
+        else if (loaded == null && PluginInterface.ConfigFile.Exists)
+        {
+            Log.Error("The settings file couldn't be read. Your last good copy is WillOPatchwisp.json.bak.");
+        }
+        Configuration = loaded ?? new Configuration();
 
         // v1: dark mode became the default theme; switch existing setups over once.
         if (Configuration.Version < 1)

@@ -152,72 +152,101 @@ public class UpdatesWindow : Window
         Theme.AccentBar();
         ImGuiHelpers.ScaledDummy(2f);
 
+        var footerH = ImGui.GetFrameHeight() + S(14);
+        footerReserve = 0f; // the open page fills what's left above the footer
+        DrawTabs(Math.Max(S(200), ImGui.GetContentRegionAvail().Y - footerH));
+        DrawFooter();
+    }
+
+    // ---------------------------------------------------------------- nav rail and pages
+
+    /// <summary>Left: the nav rail (Recent, Available, All plugins and Settings). Right: the open page.</summary>
+    private void DrawTabs(float height)
+    {
+        if (selectRecentTab) { currentTab = "recent"; selectRecentTab = false; }
+        if (selectAvailableTab) { currentTab = "available"; selectAvailableTab = false; }
+        if (selectAllTab) { currentTab = "all"; selectAllTab = false; }
+        var tab = currentTab ?? "available";
+        onSettingsTab = tab == "settings";
+
+        var navWidth = S(124);
+        using (ImRaii.PushColor(ImGuiCol.ChildBg, Theme.SidebarBg))
+        using (ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, new Vector2(S(4), S(6))))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ChildRounding, Theme.R(3)))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ChildBorderSize, 0f))
+        using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(0, S(2))))
+        using (var nav = ImRaii.Child("##nav", new Vector2(navWidth, height), false,
+            ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoScrollbar))
+        {
+            if (nav.Success)
+            {
+                var unseen = plugin.Configuration.History.Count(e => !e.Seen);
+                var available = plugin.VisibleUpdates.Count;
+                if (NavRow("recent", tab, unseen > 0 ? $"Recent ({unseen})" : "Recent")) currentTab = "recent";
+                if (NavRow("available", tab, available > 0 ? $"Available ({available})" : "Available")) currentTab = "available";
+                if (NavRow("all", tab, "All plugins")) currentTab = "all";
+
+                ImGuiHelpers.ScaledDummy(4f);
+                Theme.AccentBar();
+                ImGuiHelpers.ScaledDummy(2f);
+                if (NavRow("settings", tab, "Settings")) currentTab = "settings";
+            }
+        }
+
+        ImGui.SameLine(0, S(8));
+        using var body = ImRaii.Child("##page", new Vector2(0, height), false);
+        if (!body.Success)
+            return;
+
         if (found == null)
             DrawUpdateBanner();
         if (!onSettingsTab)
             DrawToolbar();
         DrawFoundCard();
-
         ImGuiHelpers.ScaledDummy(2f);
 
-        // Leave room at the bottom for the Ko-fi / GitHub footer.
-        footerReserve = ImGui.GetFrameHeight() + S(4) + ImGui.GetStyle().ItemSpacing.Y * 2 + S(2);
-
-        using (var bar = ImRaii.TabBar("##tabs", ImGuiTabBarFlags.FittingPolicyResizeDown))
+        switch (tab)
         {
-            if (bar.Success)
-            {
-                var unseen = plugin.Configuration.History.Count(e => !e.Seen);
-                var recentFlags = selectRecentTab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
-                selectRecentTab = false;
-                using (var tab = ImRaii.TabItem(unseen > 0 ? $"Recent ({unseen})###recent" : "Recent###recent", recentFlags))
-                {
-                    if (tab.Success)
-                    {
-                        currentTab = "recent";
-                        DrawRecentTab();
-                    }
-                }
-
-                var available = plugin.VisibleUpdates.Count;
-                var availableFlags = selectAvailableTab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
-                selectAvailableTab = false;
-                using (var tab = ImRaii.TabItem(available > 0 ? $"Available ({available})###available" : "Available###available", availableFlags))
-                {
-                    if (tab.Success)
-                    {
-                        currentTab = "available";
-                        DrawAvailableTab();
-                    }
-                }
-
-                var allFlags = selectAllTab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
-                selectAllTab = false;
-                using (var tab = ImRaii.TabItem("All plugins###all", allFlags))
-                {
-                    if (tab.Success)
-                    {
-                        currentTab = "all";
-                        DrawAllTab();
-                    }
-                }
-
-                var settingsOpen = false;
-                using (var tab = ImRaii.TabItem("Settings###settings"))
-                {
-                    if (tab.Success)
-                    {
-                        settingsOpen = true;
-                        currentTab = "settings";
-                        DrawSettingsTab();
-                    }
-                }
-                onSettingsTab = settingsOpen;
-            }
+            case "recent":
+                DrawRecentTab();
+                break;
+            case "all":
+                DrawAllTab();
+                break;
+            case "settings":
+                DrawSettingsTab();
+                break;
+            default:
+                DrawAvailableTab();
+                break;
         }
+    }
 
-        DrawFooter();
-        FitToContent();
+    /// <summary>One row of the nav rail: flat, with a pink bar and a soft pink wash on the open page.</summary>
+    private static bool NavRow(string key, string current, string label)
+    {
+        var h = MathF.Round(ImGui.GetFontSize() * 1.8f);
+        var w = ImGui.GetContentRegionAvail().X;
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton("##nav" + key, new Vector2(w, h));
+        var hovered = ImGui.IsItemHovered();
+        var on = key == current;
+        var dl = ImGui.GetWindowDrawList();
+        var max = pos + new Vector2(w, h);
+        if (on)
+        {
+            dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.Pink with { W = 0.18f }), Theme.R(2));
+            dl.AddRectFilled(pos, pos + new Vector2(S(2), h), ImGui.GetColorU32(Theme.Pink), Theme.R(1));
+        }
+        else if (hovered)
+        {
+            dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.GlassHover), Theme.R(2));
+        }
+        dl.AddText(new Vector2(pos.X + S(10), pos.Y + (h - ImGui.GetFontSize()) / 2f),
+            ImGui.GetColorU32(on ? Theme.Text : Theme.Muted), label);
+        if (hovered)
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        return clicked;
     }
 
     private float footerReserve;
