@@ -113,35 +113,30 @@ internal sealed class NavHighlight
     }
 
     /// <summary>
-    /// A four-point sparkle with curved, pinched sides, filled as one shape. Turned by angle (radians).
+    /// A four-point star: two solid convex arms crossed, with curved sides that taper to points.
+    /// Filled as whole shapes, so there are no seams. Turned by angle (radians).
     /// </summary>
     private static void DrawStar(ImDrawListPtr dl, Vector2 c, float r, float angle, uint col)
     {
-        const int steps = 6;
-        var inner = r * 0.2f;
-        var pts = new System.Collections.Generic.List<Vector2>();
-        for (var arm = 0; arm < 4; arm++)
+        const int n = 32;
+        const float p = 1.3f;
+        var halfWidth = r * 0.22f;
+        for (var arm = 0; arm < 2; arm++)
         {
-            var tip = angle + arm * MathF.PI / 2f;
-            var p0 = c + new Vector2(MathF.Cos(tip - MathF.PI / 4f), MathF.Sin(tip - MathF.PI / 4f)) * inner;
-            var p2 = c + new Vector2(MathF.Cos(tip + MathF.PI / 4f), MathF.Sin(tip + MathF.PI / 4f)) * inner;
-            var t = c + new Vector2(MathF.Cos(tip), MathF.Sin(tip)) * r;
-            // Pinch control points sit near the centre, so each side curves inwards.
-            var k1 = c + new Vector2(MathF.Cos(tip - MathF.PI / 8f), MathF.Sin(tip - MathF.PI / 8f)) * inner * 0.6f;
-            var k2 = c + new Vector2(MathF.Cos(tip + MathF.PI / 8f), MathF.Sin(tip + MathF.PI / 8f)) * inner * 0.6f;
-            for (var i = 0; i < steps; i++)
-                pts.Add(Quad(p0, k1, t, i / (float)steps));
-            for (var i = 0; i < steps; i++)
-                pts.Add(Quad(t, k2, p2, i / (float)steps));
+            var rot = angle + arm * MathF.PI / 2f;
+            var cs = MathF.Cos(rot);
+            var sn = MathF.Sin(rot);
+            var pts = new Vector2[n];
+            for (var i = 0; i < n; i++)
+            {
+                var t = 2f * MathF.PI * i / n;
+                var ct = MathF.Cos(t);
+                var st = MathF.Sin(t);
+                var x = halfWidth * MathF.Sign(ct) * MathF.Pow(MathF.Abs(ct), 2f / p);
+                var y = r * MathF.Sign(st) * MathF.Pow(MathF.Abs(st), 2f / p);
+                pts[i] = c + new Vector2(x * cs - y * sn, x * sn + y * cs);
+            }
+            dl.AddConvexPolyFilled(ref pts[0], n, col);
         }
-        // The star is star-shaped around its centre, so a fan of triangles fills it exactly.
-        for (var i = 0; i < pts.Count; i++)
-            dl.AddTriangleFilled(c, pts[i], pts[(i + 1) % pts.Count], col);
-    }
-
-    private static Vector2 Quad(Vector2 a, Vector2 k, Vector2 b, float s)
-    {
-        var u = 1f - s;
-        return u * u * a + 2f * u * s * k + s * s * b;
     }
 }
