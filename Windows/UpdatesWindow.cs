@@ -16,6 +16,7 @@ namespace WillOPatchwisp.Windows;
 public class UpdatesWindow : Window
 {
     private readonly Plugin plugin;
+    private bool miniButtonHovered;
     private readonly TitleSparkle titleSparkle = new();
     private readonly NavHighlight navHighlight = new();
     private string search = string.Empty;
@@ -336,6 +337,7 @@ public class UpdatesWindow : Window
         var d = ImGui.GetFrameHeight();
         var winPos = ImGui.GetWindowPos();
         var end = Vector2.Zero;
+        miniButtonHovered = false;
         // The bar sits on the same glass card as the full window.
         Theme.Card("mini", () =>
         {
@@ -393,12 +395,14 @@ public class UpdatesWindow : Window
             ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, start.Y));
             if (Theme.IconCircle("##expand", FontAwesomeIcon.ChevronDown, Theme.Text, d))
                 SetMinimized(false);
+            miniButtonHovered |= ImGui.IsItemHovered();
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Expand");
 
             ImGui.SameLine(0, S(4));
             if (Theme.IconCircle("##close", FontAwesomeIcon.Times, Theme.Text, d))
                 IsOpen = false;
+            miniButtonHovered |= ImGui.IsItemHovered();
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Close");
 
@@ -408,7 +412,8 @@ public class UpdatesWindow : Window
         miniSize = new Vector2(end.X - winPos.X, end.Y - winPos.Y) + style.WindowPadding + new Vector2(S(10), S(7));
 
         // Drag the bar from anywhere that isn't a button/badge; double-click to expand.
-        var overBar = ImGui.IsWindowHovered() && !ImGui.IsAnyItemHovered();
+        var gripHovered = ImGui.IsMouseHoveringRect(winPos + ImGui.GetWindowSize() - new Vector2(S(16), S(16)), winPos + ImGui.GetWindowSize());
+        var overBar = ImGui.IsWindowHovered() && !miniButtonHovered && !gripHovered;
         if (overBar)
         {
             if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
