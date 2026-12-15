@@ -16,6 +16,7 @@ namespace WillOPatchwisp.Windows;
 public class UpdatesWindow : Window
 {
     private readonly Plugin plugin;
+    private readonly TitleSparkle titleSparkle = new();
     private readonly NavHighlight navHighlight = new();
     private string search = string.Empty;
     private bool onSettingsTab;   // the Settings tab was showing last frame (the search box and check button hide there)
@@ -459,6 +460,7 @@ public class UpdatesWindow : Window
             }
         }
 
+        titleSparkle.Update(ImGui.GetWindowDrawList(), winPos, headerMax, overHeader);
         ImGui.SetCursorPos(new Vector2(after.X, Math.Max(after.Y, top.Y + d)));
         ImGui.Dummy(Vector2.Zero);
     }
