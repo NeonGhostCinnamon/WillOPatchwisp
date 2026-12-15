@@ -91,6 +91,7 @@ public class UpdatesWindow : Window
             resetSizeCondition = !minimized;
         }
 
+        Theme.SquareWindow = minimized;
         Theme.Push();
 
         if (minimized)
@@ -320,17 +321,6 @@ public class UpdatesWindow : Window
     /// The minimized window: a small pill-shaped bar with the name, warning badges for new things,
     /// and expand/close buttons. Drag it anywhere; double-click (or click a badge) to expand.
     /// </summary>
-    /// <summary>A status pill in the heading font, for the minimized bar.</summary>
-    private void MiniPill(string label, Vector4 color)
-    {
-        using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
-        {
-            ImGui.SetWindowFontScale(0.6f);
-            Theme.Pill(label, color);
-            ImGui.SetWindowFontScale(1f);
-        }
-    }
-
     private void DrawMiniBar()
     {
         var style = ImGui.GetStyle();
@@ -339,6 +329,7 @@ public class UpdatesWindow : Window
         var end = Vector2.Zero;
         miniButtonHovered = false;
         // The bar sits on the same glass card as the full window.
+        Theme.CardRadius = 1.5f;
         Theme.Card("mini", () =>
         {
             var start = ImGui.GetCursorScreenPos();
@@ -366,7 +357,7 @@ public class UpdatesWindow : Window
             {
                 ImGui.SameLine(0, S(8));
                 ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-                MiniPill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
+                Theme.Pill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
                 if (ImGui.IsItemHovered())
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
@@ -380,7 +371,7 @@ public class UpdatesWindow : Window
             {
                 ImGui.SameLine(0, S(6));
                 ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-                MiniPill($"{unseen} new", Theme.Green);
+                Theme.Pill($"{unseen} new", Theme.Green);
                 if (ImGui.IsItemHovered())
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
@@ -409,6 +400,7 @@ public class UpdatesWindow : Window
 
             end = ImGui.GetItemRectMax();
         });
+        Theme.CardRadius = 3f;
         miniSize = new Vector2(end.X - winPos.X, end.Y - winPos.Y) + style.WindowPadding + new Vector2(S(10), S(7));
 
         // Drag the bar from anywhere that isn't a button/badge; double-click to expand.

@@ -79,6 +79,11 @@ internal static class Theme
     /// <summary>Corner radius: the website's soft corners, or Dalamud's own frame rounding in the Dalamud theme.</summary>
     public static float R(float v) => UseDalamud ? ImGui.GetStyle().FrameRounding : S(v);
 
+    /// <summary>Square-ish window corners while the window is minimized.</summary>
+    public static bool SquareWindow;
+    /// <summary>Corner radius of cards (the minimized bar uses a smaller one).</summary>
+    public static float CardRadius = 3f;
+
     public static void Push()
     {
         colorCount = 0;
@@ -133,7 +138,7 @@ internal static class Theme
         Color(ImGuiCol.ResizeGripHovered, Pink with { W = 0.7f });
         Color(ImGuiCol.ResizeGripActive, Pink);
 
-        Var(ImGuiStyleVar.WindowRounding, S(4));
+        Var(ImGuiStyleVar.WindowRounding, SquareWindow ? S(1.5f) : S(4));
         Var(ImGuiStyleVar.WindowBorderSize, 1f);
         Var(ImGuiStyleVar.WindowPadding, new Vector2(S(12), S(10)));
         Var(ImGuiStyleVar.FrameRounding, S(2));
@@ -1078,16 +1083,16 @@ internal static class Theme
         var hovered = ImGui.IsMouseHoveringRect(start, end);
 
         dl.ChannelsSetCurrent(outer ? 0 : 1);
-        dl.AddRectFilled(start, end, ImGui.GetColorU32(Glass), R(3));
+        dl.AddRectFilled(start, end, ImGui.GetColorU32(Glass), R(CardRadius));
         if (glow)
         {
             // Animated border: a faint wide halo plus a crisp line, shifting between pink and purple.
             var c = Glow();
-            dl.AddRect(start, end, ImGui.GetColorU32(c), R(3), ImDrawFlags.None, S(1.2f));
+            dl.AddRect(start, end, ImGui.GetColorU32(c), R(CardRadius), ImDrawFlags.None, S(1.2f));
         }
         else
         {
-            dl.AddRect(start, end, ImGui.GetColorU32(Border), R(3));
+            dl.AddRect(start, end, ImGui.GetColorU32(Border), R(CardRadius));
         }
         if (outer)
             dl.ChannelsMerge();
