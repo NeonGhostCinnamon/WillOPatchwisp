@@ -146,6 +146,10 @@ internal static class Theme
             // The minimized bar draws its own card, so the window's frame and background go.
             Color(ImGuiCol.WindowBg, new Vector4(0, 0, 0, 0));
             Color(ImGuiCol.Border, new Vector4(0, 0, 0, 0));
+            // The bar draws its own pink corner, so the game's grip is hidden (the corner still resizes).
+            Color(ImGuiCol.ResizeGrip, new Vector4(0, 0, 0, 0));
+            Color(ImGuiCol.ResizeGripHovered, new Vector4(0, 0, 0, 0));
+            Color(ImGuiCol.ResizeGripActive, new Vector4(0, 0, 0, 0));
             Var(ImGuiStyleVar.WindowBorderSize, 0f);
         }
         Var(ImGuiStyleVar.WindowBorderSize, 1f);
