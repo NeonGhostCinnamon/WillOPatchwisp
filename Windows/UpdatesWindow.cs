@@ -332,7 +332,7 @@ public class UpdatesWindow : Window
         var end = Vector2.Zero;
         miniButtonHovered = false;
         // The bar sits on the same glass card as the full window.
-        Theme.CardRadius = 1.5f;
+        Theme.CardRadius = 8f; // 8px corners on the minimized bar
         Theme.CardFillOverride = Theme.Background with { W = 0.95f };
         Theme.Card("mini", () =>
         {
