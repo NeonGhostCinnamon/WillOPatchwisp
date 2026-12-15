@@ -16,6 +16,7 @@ namespace WillOPatchwisp.Windows;
 public class UpdatesWindow : Window
 {
     private readonly Plugin plugin;
+    private readonly NavHighlight navHighlight = new();
     private string search = string.Empty;
     private bool onSettingsTab;   // the Settings tab was showing last frame (the search box and check button hide there)
 
@@ -233,15 +234,9 @@ public class UpdatesWindow : Window
         var on = key == current;
         var dl = ImGui.GetWindowDrawList();
         var max = pos + new Vector2(w, h);
-        if (on)
-        {
-            dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.Pink with { W = 0.18f }), Theme.R(2));
-            dl.AddRectFilled(pos, pos + new Vector2(S(2), h), ImGui.GetColorU32(Theme.Pink), Theme.R(1));
-        }
-        else if (hovered)
-        {
+        navHighlight.Row(dl, key, on, pos, w, h);
+        if (!on && hovered)
             dl.AddRectFilled(pos, max, ImGui.GetColorU32(Theme.GlassHover), Theme.R(2));
-        }
         // The label uses the pink heading font, like the day headings.
         using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
         {
