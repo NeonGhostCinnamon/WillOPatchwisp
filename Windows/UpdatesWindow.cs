@@ -319,6 +319,17 @@ public class UpdatesWindow : Window
     /// The minimized window: a small pill-shaped bar with the name, warning badges for new things,
     /// and expand/close buttons. Drag it anywhere; double-click (or click a badge) to expand.
     /// </summary>
+    /// <summary>A status pill in the heading font, for the minimized bar.</summary>
+    private void MiniPill(string label, Vector4 color)
+    {
+        using (plugin.TitleFont.Available ? plugin.TitleFont.Push() : null)
+        {
+            ImGui.SetWindowFontScale(0.6f);
+            Theme.Pill(label, color);
+            ImGui.SetWindowFontScale(1f);
+        }
+    }
+
     private void DrawMiniBar()
     {
         var style = ImGui.GetStyle();
@@ -353,7 +364,7 @@ public class UpdatesWindow : Window
             {
                 ImGui.SameLine(0, S(8));
                 ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-                Theme.Pill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
+                MiniPill($"{available} update{(available == 1 ? "" : "s")}", Theme.Amber);
                 if (ImGui.IsItemHovered())
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
@@ -367,7 +378,7 @@ public class UpdatesWindow : Window
             {
                 ImGui.SameLine(0, S(6));
                 ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, pillY));
-                Theme.Pill($"{unseen} new", Theme.Green);
+                MiniPill($"{unseen} new", Theme.Green);
                 if (ImGui.IsItemHovered())
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
