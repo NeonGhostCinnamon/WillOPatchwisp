@@ -143,6 +143,7 @@ public class UpdatesWindow : Window
 
     public override void Draw()
     {
+        Seasons.Decorate();
         if (minimized)
         {
             DrawMiniBar();

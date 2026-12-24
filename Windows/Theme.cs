@@ -772,6 +772,8 @@ internal static class Theme
             dl.AddText(start + new Vector2(iconW, 0), ImGui.GetColorU32(Text), Name(m));
         }
 
+        Seasons.Menu();
+
         return changed;
 
         static (FontAwesomeIcon, Vector4) Look(ThemeMode m) => m switch

@@ -8,6 +8,8 @@ namespace WillOPatchwisp;
 [Serializable]
 public class Configuration : IPluginConfiguration
 {
+    public SeasonSettings Seasonal { get; set; } = new();
+
     public int Version { get; set; } = 2;
 
     /// <summary>Open the window automatically when updates are detected.</summary>

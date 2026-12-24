@@ -74,6 +74,8 @@ public sealed class Plugin : IDalamudPlugin
             Log.Error("The settings file couldn't be read. Your last good copy is WillOPatchwisp.json.bak.");
         }
         Configuration = loaded ?? new Configuration();
+        Seasons.Settings = Configuration.Seasonal;
+        Seasons.Save = () => Configuration.Save();
 
         // v1: dark mode became the default theme; switch existing setups over once.
         if (Configuration.Version < 1)
