@@ -112,6 +112,10 @@ public sealed class Plugin : IDalamudPlugin
             HelpMessage = "Show the changelogs of recently updated plugins.",
         });
 
+        // Lets another plugin's own "Update" button have it updated here, with no window to click through.
+        PluginInterface.GetIpcProvider<string, bool>(UpdateIpc).RegisterFunc(UpdateFor);
+        PluginInterface.GetIpcProvider<string, string>(UpdateStateIpc).RegisterFunc(UpdateStateFor);
+
         PluginInterface.UiBuilder.Draw += windowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi += ToggleWindow;
         PluginInterface.UiBuilder.OpenConfigUi += ToggleWindow;
@@ -134,8 +138,30 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    private const string UpdateIpc = "WillOPatchwisp.Update";
+    private const string UpdateStateIpc = "WillOPatchwisp.UpdateState";
+
+    /// <summary>Starts updating a plugin. False when it can't be done from here.</summary>
+    private bool UpdateFor(string internalName)
+    {
+        if (!Updater.IsAvailable || internalName == DirectUpdater.SelfName)
+            return false;
+
+        Log.Information("Asked by the plugin itself to update {0}", internalName);
+        Updater.Update(internalName);
+        return true;
+    }
+
+    /// <summary>Empty while it's going or done, otherwise why it didn't work.</summary>
+    private string UpdateStateFor(string internalName)
+        => Updater.States.TryGetValue(internalName, out var s) && s.Kind is UpdateStateKind.Failed or UpdateStateKind.NotFound
+            ? s.Message ?? "It didn't work."
+            : string.Empty;
+
     public void Dispose()
     {
+        PluginInterface.GetIpcProvider<string, bool>(UpdateIpc).UnregisterFunc();
+        PluginInterface.GetIpcProvider<string, string>(UpdateStateIpc).UnregisterFunc();
         Framework.Update -= OnFrameworkUpdate;
         Tracker.UpdatesDetected -= OnUpdatesDetected;
         Tracker.Dispose();
